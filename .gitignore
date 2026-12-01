@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Pruebas
+.pytest_cache/
+tests/.tmp_datos/
+.coverage
+
+# Entornos y empaquetado
+build/
+dist/
+*.spec
+
+# Datos locales generados en pruebas
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
