@@ -1,5 +1,7 @@
 # Agro Yaxdzonot — Gestión ganadera de escritorio
 
+![Compilar Windows](https://github.com/natopacheco28-oss/Agro-Yaxdzonot/actions/workflows/build.yml/badge.svg)
+
 Aplicación **nativa de Windows** (también corre en Linux/macOS) para administrar un rancho
 ganadero: expediente individual por animal, **genealogía avanzada con detección de
 consanguinidad**, control reproductivo completo (montas, IA, diagnósticos, partos y crías),
@@ -16,6 +18,23 @@ toda la información vive en una carpeta local del ganadero.
 ---
 
 ## Instalación en Windows
+
+### Opción A · Descargar el ejecutable compilado (recomendado para probar)
+
+1. Ir a la pestaña **Actions** del repositorio:
+   <https://github.com/natopacheco28-oss/Agro-Yaxdzonot/actions/workflows/build.yml>
+2. Abrir la última corrida exitosa (✔ verde) y bajar la sección **Artifacts**.
+3. Descargar **`AgroYaxdzonot-Windows-x64`** → contiene `AgroYaxdzonot.exe`.
+4. Doble clic para ejecutar (Windows mostrará un aviso de "aplicación no reconocida":
+   elegir *Más información → Ejecutar de todos modos*).
+
+Cada push compila de nuevo automáticamente (GitHub Actions), y también se puede
+disparar a mano con el botón **Run workflow**.
+
+> Nota: la primera vez el ejecutable tarda unos segundos en abrir (empaquetado
+> onefile) y los datos se crean en `%USERPROFILE%\AgroYaxdzonot\datos`.
+
+### Opción B · Ejecutar desde el código fuente
 
 1. Instalar **Python 3.10 o superior** desde <https://www.python.org/downloads/> marcando
    la casilla *"Add Python to PATH"*.
