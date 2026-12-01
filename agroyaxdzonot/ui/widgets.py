@@ -9,6 +9,7 @@ from typing import List, Optional
 from PySide6.QtCore import (QAbstractTableModel, QModelIndex, QRectF, QSize, Qt,
                             Signal, QSortFilterProxyModel)
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen
+from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (QComboBox, QFrame, QGraphicsLineItem, QGraphicsObject,
                                QGraphicsScene, QGraphicsView, QHBoxLayout, QHeaderView,
                                QLabel, QListWidget, QListWidgetItem, QSizePolicy,
@@ -508,6 +509,48 @@ class GraficoPesos(QWidget):
         p.drawText(QRectF(0, h - margen + 2, w, 14), Qt.AlignCenter,
                    f"{repos.fTexto(self.puntos[0][0])} — {repos.fTexto(self.puntos[-1][0])} · "
                    f"último: {valores[-1]:.0f} kg")
+        p.end()
+
+
+# ===========================================================================
+# Widget central con marca de agua
+# ===========================================================================
+
+class MarcoConMarcaAgua(QWidget):
+    """Widget central de la ventana principal: pinta el fondo y, por debajo
+    del contenido, el logo de marca de agua centrado con opacidad ~10 %.
+
+    El watermark NO aparece en reportes ni PDF: estos se generan con
+    QTextDocument/QPdfWriter y no pasan por este widget.
+    """
+
+    def __init__(self, padre=None):
+        super().__init__(padre)
+        self.setObjectName("contenido")
+        self._renderer = None
+        ruta = None
+        try:
+            from agroyaxdzonot import config
+            ruta = config.branding_dir() / "logo_marca_agua.svg"
+        except Exception:
+            ruta = None
+        if ruta is not None and ruta.exists():
+            self._renderer = QSvgRenderer(str(ruta))
+        self._dpr = 1.0
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.fillRect(self.rect(), QColor(tema.FONDO))
+        if self._renderer is not None and self.width() > 200 and self.height() > 200:
+            ancho = self.width() * 0.45
+            vbr = self._renderer.defaultSize()  # 480x480
+            alto = ancho * (vbr.height() / max(vbr.width(), 1))
+            x = (self.width() - ancho) / 2
+            y = (self.height() - alto) / 2
+            p.setOpacity(0.10)
+            self._renderer.render(p, QRectF(x, y, ancho, alto))
+            p.setOpacity(1.0)
         p.end()
 
 

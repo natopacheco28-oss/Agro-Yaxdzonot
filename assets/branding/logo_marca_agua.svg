@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">
+  <!-- Kaanan · marca de agua (sin fondo, colores para fondo claro) -->
+  <circle cx="240" cy="240" r="212" fill="none" stroke="#B98A3A" stroke-width="8"/>
+  <circle cx="240" cy="240" r="182" fill="none" stroke="#9AA39A" stroke-width="2.5"
+          stroke-dasharray="14 12"/>
+  <path d="M240 236 L 152 150" stroke="#3F7D5C" stroke-width="15" stroke-linecap="round"/>
+  <path d="M240 236 L 330 146" stroke="#B98A3A" stroke-width="15" stroke-linecap="round"/>
+  <path d="M240 236 L 240 372" stroke="#4A4A45" stroke-width="15" stroke-linecap="round"/>
+  <circle cx="148" cy="138" r="30" fill="#3F7D5C"/>
+  <circle cx="128" cy="86" r="12" fill="#3F7D5C"/>
+  <circle cx="168" cy="74" r="12" fill="#3F7D5C"/>
+  <circle cx="334" cy="134" r="30" fill="#B98A3A"/>
+  <circle cx="316" cy="82" r="12" fill="#B98A3A"/>
+  <circle cx="356" cy="70" r="12" fill="#B98A3A"/>
+  <circle cx="240" cy="386" r="28" fill="#4A4A45"/>
+</svg>

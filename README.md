@@ -1,12 +1,13 @@
-# Agro Yaxdzonot — Gestión ganadera de escritorio
+# Kaanan Genética y Control — Gestión ganadera de escritorio
 
 ![Compilar Windows](https://github.com/natopacheco28-oss/Agro-Yaxdzonot/actions/workflows/build.yml/badge.svg)
 
-Aplicación **nativa de Windows** (también corre en Linux/macOS) para administrar un rancho
-ganadero: expediente individual por animal, **genealogía avanzada con detección de
-consanguinidad**, control reproductivo completo (montas, IA, diagnósticos, partos y crías),
-historial sanitario, pesos con ganancia diaria promedio, potreros y lotes, compras y ventas,
-calendario unificado, reportes PDF/Excel y respaldo local.
+**Kaanan** (antes *Agro Yaxdzonot*) es una aplicación **nativa de Windows** (también corre en
+Linux/macOS) para administrar un rancho ganadero: expediente individual por animal,
+**genealogía avanzada con detección de consanguinidad**, control reproductivo completo
+(montas, IA, diagnósticos, partos y crías), historial sanitario, pesos con ganancia diaria
+promedio, potreros y lotes, compras y ventas, calendario unificado, reportes PDF/Excel y
+respaldo local.
 
 **Funciona 100 % sin internet.** Sin servidores, sin suscripciones, sin nube, sin cuentas:
 toda la información vive en una carpeta local del ganadero.
@@ -24,7 +25,8 @@ toda la información vive en una carpeta local del ganadero.
 1. Ir a la pestaña **Actions** del repositorio:
    <https://github.com/natopacheco28-oss/Agro-Yaxdzonot/actions/workflows/build.yml>
 2. Abrir la última corrida exitosa (✔ verde) y bajar la sección **Artifacts**.
-3. Descargar **`AgroYaxdzonot-Windows-x64`** → contiene `AgroYaxdzonot.exe`.
+3. Descargar **`Kaanan-Genetica-y-Control-Windows-x64`** → contiene
+   `Kaanan Genetica y Control.exe` (con el ícono de Kaanan).
 4. Doble clic para ejecutar (Windows mostrará un aviso de "aplicación no reconocida":
    elegir *Más información → Ejecutar de todos modos*).
 
@@ -104,7 +106,7 @@ manifiesto. `Restaurar` repone todo en otra computadora (guarda una copia previa
 
 ```bash
 pip install -r requirements.txt -r requirements-dev.txt
-pytest -v          # 49 pruebas: dominio, genealogía exacta, reproducción,
+pytest -v          # 55 pruebas: dominio, genealogía exacta, reproducción,
                    # Excel, respaldo, PDF y humo de interfaz (Qt offscreen)
 ```
 
@@ -114,12 +116,17 @@ Para distribuir la aplicación como un solo `.exe` sin instalar Python:
 
 ```powershell
 pip install pyinstaller
-pyinstaller --noconfirm --windowed --name AgroYaxdzonot ^
-  --add-data "agroyaxdzonot;agroyaxdzonot" run.py
+pyinstaller --noconfirm --windowed --onefile ^
+  --name "Kaanan Genetica y Control" ^
+  --icon assets/branding/kaanan.ico ^
+  --add-data "assets/branding;assets/branding" ^
+  --add-data "assets/fonts;assets/fonts" ^
+  --collect-all openpyxl run.py
 ```
 
-El ejecutable queda en `dist\AgroYaxdzonot\AgroYaxdzonot.exe`. Los datos siguen
-viviendo en `%USERPROFILE%\AgroYaxdzonot\datos`, independientes del programa.
+El ejecutable queda en `dist\Kaanan Genetica y Control.exe`, con el ícono de Kaanan
+(en el .exe, el acceso directo y la barra de tareas) y el splash de arranque incluido.
+Los datos siguen viviendo en `%USERPROFILE%\AgroYaxdzonot\datos`, independientes del programa.
 
 ## Arquitectura
 
@@ -148,5 +155,5 @@ Agro-Yaxdzonot/
 │   ├── db/base.py          # esquema SQLite completo + semillas
 │   ├── core/               # dominio sin Qt (8 módulos)
 │   └── ui/                 # tema, íconos, widgets, diálogos, 12 vistas, ventana
-└── tests/                  # 49 pruebas (pytest)
+└── tests/                  # 55 pruebas (pytest)
 ```

@@ -418,7 +418,9 @@ class DialogoParto(DialogoForm):
         self.tabla_crias.setHorizontalHeaderLabels(
             ["Inventario", "Arete", "Nombre", "Sexo", "Peso nac. (kg)", "Estado", "Notas"])
         self.tabla_crias.horizontalHeader().setStretchLastSection(True)
-        self.tabla_crias.setColumnWidth(0, 70)
+        self.tabla_crias.setColumnWidth(0, 80)
+        self.tabla_crias.verticalHeader().setDefaultSectionSize(42)
+        self.tabla_crias.verticalHeader().setMinimumSectionSize(42)
         self._fila_cria()
 
         self.add("hembra_id", "Madre:", self.c_hembra)
@@ -469,7 +471,7 @@ class DialogoParto(DialogoForm):
         estado.addItem("Desconocido", "Desconocido")
         self.tabla_crias.setCellWidget(r, 5, estado)
         self.tabla_crias.setItem(r, 6, QTableWidgetItem())
-        self.tabla_crias.setRowHeight(r, 34)
+        self.tabla_crias.setRowHeight(r, 42)
 
     def _quitar_cria(self):
         r = self.tabla_crias.currentRow()

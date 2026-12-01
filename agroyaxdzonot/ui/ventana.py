@@ -11,6 +11,7 @@ from agroyaxdzonot import config
 from agroyaxdzonot.core import repos
 from agroyaxdzonot.db import bd
 from agroyaxdzonot.ui import iconos, tema
+from agroyaxdzonot.ui.widgets import MarcoConMarcaAgua
 from agroyaxdzonot.ui.vistas import (VistaAjustes, VistaAnimales, VistaCalendario,
                                      VistaDetalleAnimal, VistaGenealogia,
                                      VistaMovimientos, VistaPanel, VistaPotreros,
@@ -35,7 +36,7 @@ SECCIONES = [
 class VentanaPrincipal(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle(f"{config.APP_NOMBRE} — Gestión ganadera local")
+        self.setWindowTitle(f"{config.APP_NOMBRE} — Control de hato local")
         self.resize(1280, 800)
         self.setMinimumSize(1024, 660)
 
@@ -44,18 +45,34 @@ class VentanaPrincipal(QMainWindow):
         h.setContentsMargins(0, 0, 0, 0)
         h.setSpacing(0)
 
-        # --- Barra lateral ---
+        # --- Barra lateral con la marca ---
         sidebar = QWidget()
         sidebar.setObjectName("sidebar")
         sidebar.setFixedWidth(238)
         vs = QVBoxLayout(sidebar)
         vs.setContentsMargins(0, 0, 0, 8)
         vs.setSpacing(0)
-        marca = QLabel("AGRO YAXDZONOT")
+        marca_fila = QHBoxLayout()
+        marca_fila.setContentsMargins(16, 16, 8, 0)
+        lbl_icono = QLabel()
+        ruta_icono = config.branding_dir() / "icono.svg"
+        if ruta_icono.exists():
+            lbl_icono.setPixmap(iconos.pixmap_svg_ruta(
+                ruta_icono, 44, self.devicePixelRatioF()))
+        lbl_icono.setFixedSize(46, 46)
+        marca_fila.addWidget(lbl_icono)
+        col_marca = QVBoxLayout()
+        col_marca.setSpacing(0)
+        marca = QLabel(config.APP_CORTO.upper())
         marca.setObjectName("marca")
-        sub = QLabel("Gestión ganadera local · sin internet")
+        marca_sub = QLabel("Genética y Control")
+        marca_sub.setObjectName("marcaSub")
+        col_marca.addWidget(marca)
+        col_marca.addWidget(marca_sub)
+        marca_fila.addLayout(col_marca, 1)
+        vs.addLayout(marca_fila)
+        sub = QLabel("Control de hato local · sin internet")
         sub.setObjectName("marcaSub")
-        vs.addWidget(marca)
         vs.addWidget(sub)
         self.menu = QListWidget()
         self.menu.setObjectName("menu")
@@ -119,8 +136,7 @@ class VentanaPrincipal(QMainWindow):
             self.pila.addWidget(self.vistas_por_clave[clave])
 
         vcentral.addWidget(self.pila, 1)
-        marco = QWidget()
-        marco.setObjectName("contenido")
+        marco = MarcoConMarcaAgua()
         marco.setLayout(vcentral)
         h.addWidget(marco, 1)
         self.setCentralWidget(central)

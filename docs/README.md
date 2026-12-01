@@ -10,7 +10,7 @@
 | `06_diseno_base_datos.md` | Esquema SQLite completo, reglas de integridad y consultas derivadas |
 | `07_mapa_navegacion.md` | Mapa de navegación de la aplicación y principios de experiencia de usuario |
 | `08_plan_desarrollo.md` | Plan por etapas con estado real de ejecución y riesgos |
-| `09_plan_pruebas.md` | Plan de pruebas (49 pruebas automatizadas + criterios de aceptación manuales) |
+| `09_plan_pruebas.md` | Plan de pruebas (55 pruebas automatizadas + criterios de aceptación manuales) |
 | `capturas/*.png` | Capturas reales de la interfaz generadas con los datos de ejemplo |
 
 **Código:** ver `README.md` en la raíz (instalación en Windows, módulos, importación Excel,

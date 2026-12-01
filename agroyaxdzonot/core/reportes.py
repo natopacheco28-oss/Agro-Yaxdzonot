@@ -44,7 +44,7 @@ td { font-size: 9pt; padding: 3px 5px; border: 0.5px solid #b9c4b9; }
 def _encabezado(titulo: str, subtitulo: str = "") -> str:
     sub = f'<p class="mut">{subtitulo}</p>' if subtitulo else ""
     return (f"<h1>{titulo}</h1>{sub}"
-            f"<p class='mut'>Agro Yaxdzonot · generado localmente el "
+            f"<p class='mut'>{config.APP_NOMBRE} · generado localmente el "
             f"{repos.fTexto(repos.hoy())}</p><hr>")
 
 

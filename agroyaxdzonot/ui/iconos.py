@@ -99,3 +99,18 @@ def icono(nombre: str, color: str = "#1D2723", tam: int = 24) -> QIcon:
 
 def pixmap(nombre: str, color: str, tam: int = 14) -> QPixmap:
     return icono(nombre, color, tam).pixmap(QSize(tam, tam))
+
+
+def pixmap_svg_ruta(ruta, tam: int, dpr: float = 1.0) -> QPixmap:
+    """Renderiza un archivo SVG de marca (icono/logo) a un pixmap nítido:
+    dibuja a tam*dpr píxeles reales y marca devicePixelRatio para pantallas
+    de alta densidad (100 %, 125 % y 150 % en Windows)."""
+    renderer = QSvgRenderer(str(ruta))
+    pm = QPixmap(int(tam * dpr), int(tam * dpr))
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing)
+    renderer.render(p)
+    p.end()
+    pm.setDevicePixelRatio(dpr)
+    return pm

@@ -5,13 +5,18 @@ from __future__ import annotations
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QCheckBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
-                               QLabel, QMessageBox, QPushButton, QSpinBox, QTabWidget,
-                               QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+                               QHeaderView, QLabel, QMessageBox, QPushButton, QSpinBox,
+                               QTabWidget, QTableWidget, QTableWidgetItem, QVBoxLayout,
+                               QWidget)
 
 from agroyaxdzonot import config
 from agroyaxdzonot.core import excel_io, repos, respaldo
 from agroyaxdzonot.db import bd, cerrar, abrir
 from agroyaxdzonot.ui import iconos, tema
+
+# Altura (px lógicos) de cada fila de la tabla de especies: holgada para
+# spinbox y botón, correcta a escalas 100 %, 125 % y 150 % de Windows.
+FILA_ESPECIE = 46
 
 
 def _tarjeta(titulo: str) -> tuple:
@@ -45,10 +50,26 @@ class VistaAjustes(QWidget):
         w1 = QWidget(); v1 = QVBoxLayout(w1); v1.setContentsMargins(4, 8, 4, 4)
         tar1, vt1 = _tarjeta("Períodos de gestación por especie (días)")
         self.tabla_especies = QTableWidget(0, 3)
-        self.tabla_especies.setHorizontalHeaderLabels(["Especie", "Días de gestación", "Guardar"])
-        self.tabla_especies.horizontalHeader().setStretchLastSection(True)
+        self.tabla_especies.setHorizontalHeaderLabels(
+            ["Especie", "Días de gestación", "Guardar"])
+        cabecera = self.tabla_especies.horizontalHeader()
+        cabecera.setStretchLastSection(False)
+        cabecera.setMinimumSectionSize(60)
+        # "Especie" toma el espacio sobrante; días y botón con ancho fijo
+        cabecera.setSectionResizeMode(0, QHeaderView.Stretch)
+        cabecera.setSectionResizeMode(1, QHeaderView.Fixed)
+        cabecera.setSectionResizeMode(2, QHeaderView.Fixed)
+        self.tabla_especies.setColumnWidth(1, 180)
+        self.tabla_especies.setColumnWidth(2, 124)
         self.tabla_especies.verticalHeader().setVisible(False)
-        vt1.addWidget(self.tabla_especies, 1)
+        self.tabla_especies.verticalHeader().setDefaultSectionSize(FILA_ESPECIE)
+        self.tabla_especies.verticalHeader().setMinimumSectionSize(FILA_ESPECIE)
+        self.tabla_especies.setWordWrap(False)
+        # sin barras de desplazamiento: la tabla mide exactamente sus filas
+        self.tabla_especies.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.tabla_especies.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.tabla_especies.setFrameShape(QFrame.NoFrame)
+        vt1.addWidget(self.tabla_especies)
         v1.addWidget(tar1, 1)
         tar2, vt2 = _tarjeta("Alertas configurables")
         grid = QGridLayout()
@@ -129,6 +150,29 @@ class VistaAjustes(QWidget):
             "en lugar de duplicarlos. Genere la plantilla desde la vista Reportes."))
         vx.addStretch(1)
         v2.addWidget(tar_x)
+
+        # --- Acerca de ---
+        tar_a, va = _tarjeta("Acerca de")
+        fila_a = QHBoxLayout()
+        ruta_icono = config.branding_dir() / "icono.svg"
+        if ruta_icono.exists():
+            lbl_icono = QLabel()
+            lbl_icono.setPixmap(iconos.pixmap_svg_ruta(
+                ruta_icono, 48, self.devicePixelRatioF()))
+            lbl_icono.setFixedSize(50, 50)
+            fila_a.addWidget(lbl_icono, 0, Qt.AlignTop)
+        col_a = QVBoxLayout()
+        lbl_nombre = QLabel(f"{config.APP_NOMBRE} · versión {config.VERSION}")
+        lbl_nombre.setStyleSheet(f"font-weight: 800; font-size: 12pt; color: {tema.VERDE_OSCURO};")
+        col_a.addWidget(lbl_nombre)
+        col_a.addWidget(QLabel(
+            "Trazabilidad genética y control de hato: genealogía, reproducción, sanidad, "
+            "pesos y reportes. Aplicación de escritorio con datos 100 % locales, sin "
+            "internet ni suscripciones."))
+        col_a.addWidget(QLabel(f"Carpeta de datos: {config.datos_dir()}"))
+        fila_a.addLayout(col_a, 1)
+        va.addLayout(fila_a)
+        v2.addWidget(tar_a)
         tabs.addTab(w2, "Respaldo y Excel")
         v.addWidget(tabs, 1)
 
@@ -141,16 +185,29 @@ class VistaAjustes(QWidget):
             it = QTableWidgetItem(e["nombre"])
             it.setFlags(it.flags() & ~Qt.ItemIsEditable)  # no editable
             self.tabla_especies.setItem(r, 0, it)
+            # spin dentro de un contenedor con márgenes para que no pegue a la celda
+            wrap_spin = QWidget()
+            lay_spin = QHBoxLayout(wrap_spin)
+            lay_spin.setContentsMargins(8, 6, 8, 6)
             spin = QSpinBox()
             spin.setRange(90, 700)
             spin.setValue(e["dias_gestacion"])
-            self.tabla_especies.setCellWidget(r, 1, spin)
+            spin.setToolTip(f"Días de gestación de la especie {e['nombre']}")
+            lay_spin.addWidget(spin)
+            self.tabla_especies.setCellWidget(r, 1, wrap_spin)
+            wrap_btn = QWidget()
+            lay_btn = QHBoxLayout(wrap_btn)
+            lay_btn.setContentsMargins(8, 6, 8, 6)
             btn = QPushButton("Guardar")
+            btn.setObjectName("compacto")
+            btn.setToolTip(f"Guardar el período de gestación de {e['nombre']}")
             btn.clicked.connect(lambda _, eid=e["id"], sp=spin:
                                 (repos.actualizar_especie(eid, sp.value(), bd()),
                                  QMessageBox.information(self, "Especies",
                                                          "Período actualizado.")))
-            self.tabla_especies.setCellWidget(r, 2, btn)
+            lay_btn.addWidget(btn)
+            self.tabla_especies.setCellWidget(r, 2, wrap_btn)
+        self._ajustar_altura_tabla()
         for clave, (chk, spin) in self.alertas_widgets.items():
             cfg = repos.config_alerta(clave, d)
             chk.setChecked(bool(cfg["activa"]))
@@ -160,6 +217,15 @@ class VistaAjustes(QWidget):
         self.lbl_ruta.setText(f"Carpeta de datos: {config.datos_dir()} · "
                               f"Base de datos: {config.ruta_bd()} · "
                               f"Multimedia: {config.media_dir()}")
+
+    def _ajustar_altura_tabla(self):
+        """Ajusta la altura de la tabla a sus filas: con pocas especies no
+        aparece la barra de desplazamiento vertical."""
+        filas = self.tabla_especies.rowCount()
+        alto_cabecera = self.tabla_especies.horizontalHeader().sizeHint().height()
+        total = alto_cabecera + filas * FILA_ESPECIE + 4
+        self.tabla_especies.setFixedHeight(total)
+        self.tabla_especies.updateGeometry()
 
     def _guardar(self):
         d = bd()
@@ -172,7 +238,7 @@ class VistaAjustes(QWidget):
     def _respaldar(self):
         ruta, _ = QFileDialog.getSaveFileName(
             self, "Guardar respaldo",
-            f"respaldo_agro_yaxdzonot_{repos.hoy()}.zip", "Respaldo ZIP (*.zip)")
+            f"respaldo_kaanan_{repos.hoy()}.zip", "Respaldo ZIP (*.zip)")
         if ruta:
             respaldo.crear_respaldo(ruta, bd())
             QMessageBox.information(

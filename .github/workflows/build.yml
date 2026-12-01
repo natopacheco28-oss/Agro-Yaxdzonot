@@ -1,4 +1,4 @@
-name: Compilar Agro Yaxdzonot (Windows)
+name: Compilar Kaanan Genética y Control (Windows)
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   windows:
-    name: Ejecutable de Windows (x64)
+    name: Ejecutable de Windows (x64) · Kaanan
     runs-on: windows-latest
     defaults:
       run:
@@ -37,7 +37,11 @@ jobs:
       - name: Compilar ejecutable con PyInstaller
         run: >
           python -m PyInstaller --noconfirm --clean --windowed --onefile
-          --name AgroYaxdzonot --collect-all openpyxl run.py
+          --name "Kaanan Genetica y Control"
+          --icon assets/branding/kaanan.ico
+          --add-data "assets/branding;assets/branding"
+          --add-data "assets/fonts;assets/fonts"
+          --collect-all openpyxl run.py
 
       - name: Resumen de la compilación
         run: |
@@ -48,7 +52,7 @@ jobs:
       - name: Subir artifact descargable
         uses: actions/upload-artifact@v4
         with:
-          name: AgroYaxdzonot-Windows-x64
-          path: dist/AgroYaxdzonot.exe
+          name: Kaanan-Genetica-y-Control-Windows-x64
+          path: dist/Kaanan Genetica y Control.exe
           retention-days: 90
           if-no-files-found: error

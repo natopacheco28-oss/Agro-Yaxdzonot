@@ -34,4 +34,18 @@ def qapp():
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication([])
+    try:
+        from agroyaxdzonot.ui import tema
+        tema.preparar_flechas()
+        app.setStyleSheet(tema.hoja_estilos())
+    except Exception:
+        pass
     yield app
+
+
+@pytest.fixture()
+def ventana(db_tmp, qapp):
+    """Ventana principal con base de datos aislada."""
+    from agroyaxdzonot.ui.ventana import VentanaPrincipal
+    w = VentanaPrincipal()
+    yield w

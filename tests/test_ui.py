@@ -12,13 +12,6 @@ from agroyaxdzonot.core import repos  # noqa: E402
 from agroyaxdzonot.ui.ventana import SECCIONES  # noqa: E402
 
 
-@pytest.fixture()
-def ventana(db_tmp, qapp):
-    from agroyaxdzonot.ui.ventana import VentanaPrincipal
-    w = VentanaPrincipal()
-    yield w
-
-
 def test_arranque_y_navegacion(ventana):
     w = ventana
     for clave, _t, _i in SECCIONES:
